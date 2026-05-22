@@ -1,0 +1,26 @@
+﻿/*
+ * Họ tên: Nguyễn Khắc Triệu
+ * MSSV: 2123110466
+ * Lớp: CCQ2311D
+ */
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
+
+namespace CMS.Data.Entities
+{
+    public class CategoryProduct
+    {
+        [Key]
+        public int Id { get; set; }
+        [Required(ErrorMessage = "Ten danh mục không được để trống" )]
+        [StringLength(100)]
+        public string Name { get; set; }
+        public string? Description { get; set; }
+        public virtual ICollection<Product>? Products { get; set; }
+
+    }
+}
