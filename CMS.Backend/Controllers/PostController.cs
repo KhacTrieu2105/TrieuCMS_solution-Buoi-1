@@ -1,42 +1,24 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using CMS.Data.Entities;
+using CMS.Data; // Thêm dòng này để gọi ApplicationDbContext
+using Microsoft.EntityFrameworkCore; // Thêm dòng này để dùng Include hoặc ToListAsync nếu cần
 
 namespace CMS.Backend.Controllers
 {
     public class PostController : Controller
     {
+        private readonly ApplicationDbContext _context;
+
+        // Inject ApplicationDbContext vào Controller thông qua Constructor
+        public PostController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
         // GET: /Post
         public IActionResult Index()
         {
-            var posts = new List<Post>
-            {
-                new Post
-                {
-                    Id = 1,
-                    Title = "Chào mừng đến với CMS",
-                    Content = "Đây là bài viết đầu tiên trong hệ thống CMS.",
-                    ImageUrl = "https://picsum.photos/600/400?random=1",
-                    CreatedDate = DateTime.Now.AddDays(-1)
-                },
-
-                new Post
-                {
-                    Id = 2,
-                    Title = "Hướng dẫn sử dụng hệ thống",
-                    Content = "Bài viết này hướng dẫn cách sử dụng các tính năng cơ bản.",
-                    ImageUrl = "https://picsum.photos/600/400?random=2",
-                    CreatedDate = DateTime.Now.AddDays(-2)
-                },
-
-                new Post
-                {
-                    Id = 3,
-                    Title = "Tính năng mới phiên bản 2.0",
-                    Content = "Phiên bản mới có nhiều cải tiến quan trọng.",
-                    ImageUrl = "https://picsum.photos/600/400?random=3",
-                    CreatedDate = DateTime.Now.AddDays(-3)
-                }
-            };
+            // Lấy toàn bộ danh sách bài viết THẬT từ SQL Server
+            var posts = _context.Posts.ToList();
 
             return View(posts);
         }
@@ -44,14 +26,14 @@ namespace CMS.Backend.Controllers
         // GET: /Post/Details/1
         public IActionResult Details(int id)
         {
-            var post = new Post
+            // Tìm bài viết theo Id trong Database
+            var post = _context.Posts.FirstOrDefault(p => p.Id == id);
+
+            // Nếu không tìm thấy bài viết, trả về trang lỗi 404
+            if (post == null)
             {
-                Id = id,
-                Title = "Chi tiết bài viết số " + id,
-                Content = "Đây là nội dung chi tiết của bài viết.",
-                ImageUrl = "https://picsum.photos/900/500?random=" + id,
-                CreatedDate = DateTime.Now.AddDays(-id)
-            };
+                return NotFound();
+            }
 
             return View(post);
         }
